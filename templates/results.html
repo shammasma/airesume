@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume Analysis Results</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="app-bg">
+  {% set score = analysis.match_score|int %}
+  {% if score <= 50 %}
+    {% set score_color = 'score-low' %}
+  {% elif score <= 75 %}
+    {% set score_color = 'score-mid' %}
+  {% else %}
+    {% set score_color = 'score-high' %}
+  {% endif %}
+
+  <main class="page-shell">
+    <section class="card fade-in">
+      <div class="results-top">
+        <div class="results-headline">
+          <h1 class="section-title">Analysis Results</h1>
+        </div>
+
+        <div class="score-wrap {{ score_color }}">
+          <span class="score-text">{{ analysis.match_score }}/100</span>
+        </div>
+      </div>
+
+      <div class="feature-grid">
+        <section class="panel panel-strengths">
+          <h2 class="panel-title">Strengths</h2>
+          <ul class="item-list">
+            {% for item in analysis.strengths %}
+              <li>✅ {{ item }}</li>
+            {% else %}
+              <li>No clear strengths identified.</li>
+            {% endfor %}
+          </ul>
+        </section>
+
+        <section class="panel panel-missing">
+          <h2 class="panel-title">Missing Skills</h2>
+          <ul class="item-list">
+            {% for item in analysis.missing_skills %}
+              <li>❌ {{ item }}</li>
+            {% else %}
+              <li>No critical gaps detected.</li>
+            {% endfor %}
+          </ul>
+        </section>
+
+        <section class="panel panel-suggestions">
+          <h2 class="panel-title">Suggestions</h2>
+          <ul class="item-list">
+            {% for item in analysis.suggestions %}
+              <li>💡 {{ item }}</li>
+            {% else %}
+              <li>No suggestions provided.</li>
+            {% endfor %}
+          </ul>
+        </section>
+      </div>
+
+      <section class="summary-box">
+        <h2 class="summary-title">Summary</h2>
+        <p class="summary-text">{{ analysis.summary }}</p>
+      </section>
+
+      <details class="details-box">
+        <summary class="details-summary">View Extracted Text</summary>
+        <pre class="details-content">{{ resume_text }}</pre>
+      </details>
+
+      <div class="cta-row">
+        <a
+          href="{{ url_for('index') }}"
+          class="btn-primary btn-inline"
+        >
+          Analyze Another
+        </a>
+      </div>
+    </section>
+
+    <footer class="app-footer">Powered by Ollama + Flask</footer>
+  </main>
+</body>
+</html>

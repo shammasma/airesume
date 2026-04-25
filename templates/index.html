@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Resume Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="app-bg">
+  <main class="page-shell">
+    <section class="card fade-in">
+      <div class="hero-block">
+        <h1 class="hero-title">AI Resume Analyzer</h1>
+        <p class="hero-subtitle">
+          Upload your resume and get an ATS-style match analysis in seconds.
+        </p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="flash-error">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form id="analyze-form" action="{{ url_for('analyze') }}" method="POST" enctype="multipart/form-data" class="form-stack">
+        <div class="input-group">
+          <label class="field-label">Resume PDF</label>
+          <div
+            id="drop-zone"
+            class="drop-zone"
+          >
+            <input id="resume" type="file" name="resume" accept="application/pdf" class="is-hidden" required />
+            <p class="drop-main">Drag &amp; drop your PDF here</p>
+            <p class="drop-hint">or click to browse</p>
+            <p id="file-name" class="file-name"></p>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="btn-primary"
+        >
+          Analyze Resume
+        </button>
+      </form>
+
+      <div id="loading-overlay" class="loading-overlay is-hidden">
+        <div class="loading-box">
+          <div class="spinner"></div>
+          <p class="loading-text">Analyzing your resume with Ollama...</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer">Powered by Ollama + Flask</footer>
+  </main>
+
+  <script>
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('resume');
+    const fileName = document.getElementById('file-name');
+    const form = document.getElementById('analyze-form');
+    const loadingOverlay = document.getElementById('loading-overlay');
+
+    function updateFileName(file) {
+      fileName.textContent = file ? `Selected: ${file.name}` : '';
+    }
+
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    ['dragenter', 'dragover'].forEach((eventName) => {
+      dropZone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        dropZone.classList.add('drop-zone-active');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach((eventName) => {
+      dropZone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        dropZone.classList.remove('drop-zone-active');
+      });
+    });
+
+    dropZone.addEventListener('drop', (event) => {
+      const files = event.dataTransfer.files;
+      if (files && files.length > 0) {
+        fileInput.files = files;
+        updateFileName(files[0]);
+      }
+    });
+
+    fileInput.addEventListener('change', () => {
+      updateFileName(fileInput.files[0]);
+    });
+
+    form.addEventListener('submit', () => {
+      loadingOverlay.classList.remove('is-hidden');
+      loadingOverlay.classList.add('is-flex');
+    });
+  </script>
+</body>
+</html>
